@@ -56,8 +56,45 @@ body {
   filter: drop-shadow(0 0 14px rgba(251,238,255,.5));
   transform: rotate(-18deg);
   opacity: .9;
+  transition: box-shadow .9s cubic-bezier(.4,0,.2,1), transform .9s cubic-bezier(.3,1.5,.5,1), opacity .6s ease, filter .6s ease;
 }
-@media (max-width: 600px) { .moon { top: 4vh; right: 6vw; } }
+@media (max-width: 600px) { .moon, .moon-hit { top: 4vh; right: 6vw; } }
+
+/* ---------- Easter egg: tap the moon ---------- */
+.moon-hit {
+  --m: clamp(44px, 8vw, 72px);
+  position: fixed; z-index: 5;
+  top: 9vh; right: 10vw;
+  width: calc(var(--m) + 20px); aspect-ratio: 1;
+  margin: -10px -10px 0 0;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-hit:focus-visible { outline: 2px dashed var(--gold); outline-offset: 2px; }
+/* the crescent fills into a full moon with a sleepy face that wakes and winks */
+.moon .face { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: rotate(18deg); transition: opacity .5s ease .4s; }
+.moon.awake { box-shadow: inset 0 0 0 calc(var(--m) / 2) #fbeeff; transform: rotate(0deg) scale(1.25); opacity: 1; filter: drop-shadow(0 0 22px rgba(251,238,255,.8)) drop-shadow(0 0 60px rgba(243,207,142,.45)); animation: giggle .5s ease-in-out .9s 3; }
+.moon.awake .face { opacity: 1; }
+.moon.awake .face .wink { animation: wink 2.2s ease-in-out .9s; transform-box: fill-box; transform-origin: center; }
+@keyframes wink { 0%, 30%, 45%, 100% { transform: scaleY(1); } 37% { transform: scaleY(.1); } }
+@keyframes giggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+/* and a little dragon flaps across the sky */
+.dragon { position: absolute; top: 15vh; left: 0; width: clamp(84px, 10vw, 120px); pointer-events: none; animation: fly 5s linear forwards; }
+.dragon svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dragon .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: flap .28s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: scaleY(-.55); } }
+@keyframes fly {
+  0% { transform: translate(-20vw, 6vh) rotate(-6deg); }
+  25% { transform: translate(22vw, -2vh) rotate(4deg); }
+  50% { transform: translate(52vw, 4vh) rotate(-5deg); }
+  75% { transform: translate(82vw, -3vh) rotate(5deg); }
+  100% { transform: translate(122vw, 2vh) rotate(-4deg); }
+}
+.trail { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: var(--gold); pointer-events: none; animation: trail 1.2s ease-out forwards; }
+.trail svg { display: block; width: 100%; height: 100%; }
+@keyframes trail { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: translateY(14px) scale(.2) rotate(90deg); } }
 .layer { position: absolute; left: -3px; right: -3px; bottom: -3px; will-change: transform; }
 .layer svg { display: block; width: 100%; height: 100%; }
 .peaks { height: clamp(56vh, 60vw, 64vh); }
@@ -258,6 +295,8 @@ footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bo
   .mist .track, .rise, h1 .l, h1 .crown, .flag, .sway { animation: none; }
   .links a, .links a::before, .links a::after, .pid, .crest svg, .crest .ico { transition: none; }
   .links a:hover { transform: none; }
+  .moon { transition: none; }
+  .moon.awake { animation: none; }
 }
 </style>
 </head>
@@ -265,13 +304,20 @@ footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bo
 
 <div class="sky" aria-hidden="true">
   <canvas id="stars"></canvas>
-  <div class="moon"></div>
+  <div class="moon" id="moon"><svg class="face" viewBox="0 0 40 40">
+    <path d="M12 19q3 -3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path class="wink" d="M22 19q3 -3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="11" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/><circle cx="29" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/>
+    <path d="M17 25q3 3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg></div>
   <div class="layer peaks" data-depth="5"><svg id="peaks" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"></svg></div>
   <div class="layer mist m1" data-depth="10"><div class="track"></div></div>
   <div class="layer hills" data-depth="13"><div class="castle"><svg id="castle" viewBox="0 0 300 220"></svg></div><svg id="hills" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMin slice"></svg></div>
   <div class="layer mist m2" data-depth="18"><div class="track"></div></div>
   <div class="layer field" data-depth="26"><svg id="field" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMin slice"></svg></div>
 </div>
+
+<button class="moon-hit" id="moon-hit" type="button" aria-label="Wake the moon"></button>
 
 <main>
   <header>
@@ -532,6 +578,50 @@ const CONFIG = {
       `<defs>${grad("fl", "#6a559a", "#2c2150")}</defs>
        <path d="M0 300 L0 70 C200 48 420 84 600 66 S900 48 1000 70 L1000 300Z" fill="url(#fl)"/>
        <g>${back}</g>${keys.map(k => `<g class="sway ${k}">${front[k]}</g>`).join("")}`;
+  }
+
+  /* ---- easter egg: tap the moon to wake it, and a little dragon flies by ---- */
+  {
+    const moon = document.getElementById("moon"), sky = document.querySelector(".sky");
+    const DRAGON = `<svg viewBox="0 0 120 80" aria-hidden="true">
+      <path d="M44 50 Q26 62 10 50" stroke="#8a6ad6" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M6 44 14 50 6 56Z" fill="#f3cf8e"/>
+      <path class="wing" d="M46 40 L36 10 L52 22 L60 6 L66 38Z" fill="#c9b0f7" stroke="#8a6ad6" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="56" cy="48" rx="22" ry="14" fill="#9b7be0"/>
+      <ellipse cx="59" cy="54" rx="14" ry="7" fill="#f6dcb0"/>
+      <path d="M48 60v8M62 61v8" stroke="#8a6ad6" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="84" cy="36" r="13" fill="#9b7be0"/>
+      <ellipse cx="95" cy="41" rx="8" ry="6" fill="#a988e6"/>
+      <path d="M78 25 76 15 84 23ZM87 23 89 13 93 24Z" fill="#f3cf8e"/>
+      <circle cx="88" cy="33" r="2.4" fill="#2a1e48"/><circle cx="88.8" cy="32.2" r=".8" fill="#fff"/>
+      <circle cx="90" cy="42" r="2.6" fill="#f29bb8" opacity=".75"/>
+      <circle cx="98" cy="39" r="1" fill="#4a3c72"/>
+    </svg>`;
+    let busy = false;
+    document.getElementById("moon-hit").addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      moon.classList.add("awake");
+      if (reduce) { setTimeout(() => { moon.classList.remove("awake"); busy = false; }, 2600); return; }
+      setTimeout(() => {
+        const d = document.createElement("div");
+        d.className = "dragon";
+        d.innerHTML = DRAGON;
+        sky.appendChild(d);
+        const puff = setInterval(() => {
+          const b = d.getBoundingClientRect(), t = document.createElement("span");
+          t.className = "trail";
+          t.innerHTML = SPARK;
+          t.style.left = `${b.left + b.width * .1}px`;
+          t.style.top = `${b.top + b.height * .6 + (Math.random() - .5) * 10}px`;
+          sky.appendChild(t);
+          t.addEventListener("animationend", () => t.remove());
+        }, 90);
+        d.addEventListener("animationend", e => { if (e.target === d) { clearInterval(puff); d.remove(); } });
+      }, 1100);
+      setTimeout(() => moon.classList.remove("awake"), 4200);
+      setTimeout(() => { busy = false; }, 6400);
+    });
   }
 
   /* ---- first stars of the evening, and fireflies over the field ---- */
