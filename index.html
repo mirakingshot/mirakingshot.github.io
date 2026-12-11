@@ -60,10 +60,12 @@ body {
 @media (max-width: 600px) { .moon { top: 4vh; right: 6vw; } }
 .layer { position: absolute; left: -3px; right: -3px; bottom: -3px; will-change: transform; }
 .layer svg { display: block; width: 100%; height: 100%; }
-.peaks { height: auto; aspect-ratio: 1000 / 600; min-height: 56vh; }
-.hills { height: auto; aspect-ratio: 1000 / 400; min-height: 38vh; }
-.field { height: auto; aspect-ratio: 1000 / 300; min-height: 30vh; }
-.castle { position: absolute; left: 4vw; bottom: 30vh; width: clamp(170px, 24vw, 320px); will-change: transform; }
+.peaks { height: clamp(56vh, 60vw, 64vh); }
+.hills { height: clamp(38vh, 40vw, 44vh); }
+.field { height: clamp(30vh, 30vw, 34vh); }
+/* the castle lives on the hills layer; script sets its top so it stands on the hill line on any screen */
+.castle { position: absolute; z-index: 0; left: max(4vw, calc(50% - 600px)); bottom: 50%; width: clamp(150px, 24vw, 320px); }
+.hills > svg { position: relative; z-index: 1; }
 .castle svg { display: block; width: 100%; height: auto; }
 .flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.6s ease-in-out infinite; }
 @keyframes wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.78) skewY(-8deg); } }
@@ -257,12 +259,11 @@ footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bo
 <div class="sky" aria-hidden="true">
   <canvas id="stars"></canvas>
   <div class="moon"></div>
-  <div class="layer peaks" data-depth="5"><svg id="peaks" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice"></svg></div>
-  <div class="castle" data-depth="8"><svg id="castle" viewBox="0 0 300 220"></svg></div>
+  <div class="layer peaks" data-depth="5"><svg id="peaks" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"></svg></div>
   <div class="layer mist m1" data-depth="10"><div class="track"></div></div>
-  <div class="layer hills" data-depth="13"><svg id="hills" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <div class="layer hills" data-depth="13"><div class="castle"><svg id="castle" viewBox="0 0 300 220"></svg></div><svg id="hills" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMin slice"></svg></div>
   <div class="layer mist m2" data-depth="18"><div class="track"></div></div>
-  <div class="layer field" data-depth="26"><svg id="field" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <div class="layer field" data-depth="26"><svg id="field" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMin slice"></svg></div>
 </div>
 
 <main>
@@ -460,6 +461,29 @@ const CONFIG = {
     c += `<path d="M142 180 v-18 a8 8 0 0 1 16 0 v18Z" fill="${T}"/>`;
     c += tower(70, 24, 90, true) + tower(206, 24, 90, true) + tower(112, 18, 70, false) + tower(170, 18, 70, false) + tower(138, 24, 130, true);
     document.getElementById("castle").innerHTML = c;
+  }
+
+  /* stand the castle on the hill line, whatever the screen shape */
+  {
+    const host = document.querySelector(".hills"), castle = host.querySelector(".castle");
+    const hsvg = document.getElementById("hills"), hill = hsvg.querySelector("path");
+    const place = () => {
+      const ctm = hsvg.getScreenCTM();
+      if (!ctm) return;
+      const hr = host.getBoundingClientRect(), cr = castle.getBoundingClientRect();
+      const sx = new DOMPoint(cr.left + cr.width / 2, 0).matrixTransform(ctm.inverse()).x;
+      const len = hill.getTotalLength();
+      let best = null;
+      for (let i = 0; i <= 400; i++) {
+        const pt = hill.getPointAtLength(len * i / 400);
+        if (pt.y < 390 && (!best || Math.abs(pt.x - sx) < Math.abs(best.x - sx))) best = pt;
+      }
+      const y = new DOMPoint(best.x, best.y).matrixTransform(ctm).y;
+      castle.style.bottom = "auto";
+      castle.style.top = `${y - hr.top - cr.height * 192 / 220}px`;
+    };
+    const castleRO = new ResizeObserver(place);
+    castleRO.observe(host);
   }
 
   /* drifting dusk mist, drawn twice for a seamless loop */
