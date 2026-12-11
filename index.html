@@ -58,8 +58,7 @@ body {
   filter: drop-shadow(0 0 18px rgba(244,230,255,.55)) drop-shadow(0 0 50px rgba(201,184,240,.35));
   transform: rotate(-18deg);
 }
-@media (max-width: 600px) { .moon { top: 3vh; right: 4vw; } .moon.small { top: 30vh !important; right: 8vw !important; } }
-.moon.small { --m: 34px; top: 22vh; right: 26vw; transform: rotate(10deg); opacity: .85; }
+@media (max-width: 600px) { .moon { top: 3vh; right: 4vw; } }
 .layer { position: absolute; left: 0; right: 0; bottom: 0; will-change: transform; }
 .layer svg { display: block; width: 100%; height: 100%; }
 .spires.far { height: 62vh; opacity: .55; }
@@ -280,7 +279,6 @@ footer a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; bo
 <div class="sky" aria-hidden="true">
   <canvas id="stars"></canvas>
   <div class="moon"></div>
-  <div class="moon small"></div>
   <div class="layer spires far" data-depth="6"><svg id="far" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice"></svg></div>
   <div class="layer clouds c1" data-depth="10"><div class="track"></div></div>
   <div class="layer spires near" data-depth="14"><svg id="near" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice"></svg></div>
