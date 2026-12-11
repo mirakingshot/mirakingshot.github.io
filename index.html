@@ -230,13 +230,41 @@ h1 .crown {
 .links a:hover .shield, .links a:hover .ico { transform: translateY(-4px) scale(1.05); }
 .links a:hover .swords { transform: scale(1.08) rotate(-3deg); }
 .txt { display: flex; flex-direction: column; gap: 4px; }
-.txt strong { font: italic 600 21px/1.08 var(--display); }
+/* the title rides on a heraldic ribbon tucked under the shield */
+.txt { align-items: center; gap: 8px; }
+.txt strong, .txt small { text-wrap: balance; }
+.txt small { max-width: 22ch; }
+.rib { position: relative; display: inline-block; margin: -16px 12px 0; filter: drop-shadow(0 4px 6px rgba(20,12,50,.45)); }
+.rib::before, .rib::after {
+  content: "";
+  position: absolute; bottom: -8px;
+  height: min(26px, 80%);
+  width: 20px;
+  background: linear-gradient(180deg, var(--tint), var(--tint2));
+}
+.rib::before { left: -13px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%); }
+.rib::after { right: -13px; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); }
+.rib strong {
+  position: relative; z-index: 1;
+  display: block;
+  padding: 5px 9px 6px;
+  font: italic 600 17px/1.05 var(--display);
+  color: #3b2a5e;
+  background: linear-gradient(180deg, #fff8ec, #f2dcbd);
+  border-top: 1px solid #fff;
+  border-bottom: 1px solid #d9b98a;
+  border-radius: 2px;
+}
+/* the little fold where ribbon meets tail */
+.rib strong::before, .rib strong::after { content: ""; position: absolute; bottom: -8px; width: 0; height: 0; border-top: 8px solid var(--tint2); filter: brightness(.6); }
+.rib strong::before { left: 0; border-left: 7px solid transparent; }
+.rib strong::after { right: 0; border-right: 7px solid transparent; }
 .txt small { font-size: 12.5px; font-weight: 300; color: var(--soft); line-height: 1.4; }
 .links .featured a { border-color: rgba(243,207,142,.75); }
 .sp { position: absolute; width: 8px; height: 8px; color: var(--gold); opacity: .75; }
 .sp svg { display: block; width: 100%; height: 100%; }
 .sp.s1 { top: 12px; right: 14px; } .sp.s2 { bottom: 12px; left: 14px; }
-@media (min-width: 520px) { .txt strong { font-size: 23px; } .txt small { font-size: 13.5px; } }
+@media (min-width: 520px) { .rib strong { font-size: 20px; padding: 6px 12px 7px; } .txt small { font-size: 13.5px; } }
 
 footer { margin-top: 28px; padding: 14px 22px; border-radius: 22px; text-align: center; font-weight: 300; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
 footer p { margin: 0; }
@@ -340,7 +368,7 @@ const CONFIG = {
   document.getElementById("links").innerHTML = CONFIG.links.map((l, i) => {
     const [a, b] = l.featured ? GOLD : TINTS[i % TINTS.length];
     return `
-    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a class="glass" href="${esc(l.url)}" target="_blank" rel="noopener" style="--tint:${a}">
+    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a class="glass" href="${esc(l.url)}" target="_blank" rel="noopener" style="--tint:${a};--tint2:${b}">
       <span class="sp s1" aria-hidden="true">${SPARK}</span><span class="sp s2" aria-hidden="true">${SPARK}</span>
       <span class="crest" aria-hidden="true">${SWORDS}
         <svg class="shield" viewBox="0 0 62 75"><defs><linearGradient id="sh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
@@ -349,7 +377,7 @@ const CONFIG = {
         </svg>
         <span class="ico">${svg(ICONS[l.icon] || ICONS.gem, 2)}</span>
       </span>
-      <span class="txt"><strong>${esc(l.title)}</strong><small>${esc(l.sub)}</small></span>
+      <span class="txt"><span class="rib"><strong>${esc(l.title)}</strong></span><small>${esc(l.sub)}</small></span>
     </a></li>`;
   }).join("");
 
