@@ -95,9 +95,9 @@ body {
 .trail { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: var(--gold); pointer-events: none; animation: trail 1.2s ease-out forwards; }
 .trail svg { display: block; width: 100%; height: 100%; }
 @keyframes trail { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: translateY(14px) scale(.2) rotate(90deg); } }
-.layer { position: absolute; left: -3px; right: -3px; bottom: -3px; will-change: transform; }
+.layer { position: absolute; left: -16px; right: -16px; bottom: -3px; will-change: transform; }
 .layer svg { display: block; width: 100%; height: 100%; }
-.peaks { height: clamp(56vh, 60vw, 64vh); }
+.peaks { top: 0; height: 100%; }
 .hills { height: clamp(38vh, 40vw, 44vh); }
 .field { height: clamp(30vh, 30vw, 34vh); }
 /* the castle lives on the hills layer; script sets its top so it stands on the hill line on any screen */
@@ -313,7 +313,7 @@ footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bo
     <circle cx="11" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/><circle cx="29" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/>
     <path d="M17 25q3 3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   </svg></div>
-  <div class="layer peaks" data-depth="5"><svg id="peaks" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"></svg></div>
+  <div class="layer peaks" data-depth="5"><svg id="peaks" preserveAspectRatio="none"></svg></div>
   <div class="layer mist m1" data-depth="10"><div class="track"></div></div>
   <div class="layer hills" data-depth="13"><div class="castle"><svg id="castle" viewBox="0 0 300 220"></svg></div><svg id="hills" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMin slice"></svg></div>
   <div class="layer mist m2" data-depth="18"><div class="track"></div></div>
@@ -478,21 +478,8 @@ const CONFIG = {
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  /* a ridge line across the width */
-  const ridge = (base, amp, step, jag, W = 1000, H = 600) => {
-    let d = `M0 ${H} L0 ${base}`;
-    for (let x = 0; x <= W; x += step) {
-      const y = base - amp * (.5 + .5 * Math.sin(x / 140 + rnd() * jag)) - rnd() * amp * .35 * jag;
-      d += ` L${x} ${y.toFixed(1)}`;
-    }
-    return d + ` L${W} ${H}Z`;
-  };
   const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 
-  document.getElementById("peaks").innerHTML =
-    `<defs>${grad("pk1", "#a996c9", "#e2c3cf")}${grad("pk2", "#8674b0", "#c29cbc")}</defs>
-     <path d="${ridge(400, 170, 36, 1.6)}" fill="url(#pk1)" opacity=".8"/>
-     <path d="${ridge(470, 120, 30, 1.4)}" fill="url(#pk2)" opacity=".92"/>`;
 
   document.getElementById("hills").innerHTML =
     `<defs>${grad("hl", "#6c5b98", "#4e3f7a")}</defs>
@@ -517,6 +504,75 @@ const CONFIG = {
     c += `<path d="M142 180 v-18 a8 8 0 0 1 16 0 v18Z" fill="${T}"/>`;
     c += tower(70, 24, 90, true) + tower(206, 24, 90, true) + tower(112, 18, 70, false) + tower(170, 18, 70, false) + tower(138, 24, 130, true);
     document.getElementById("castle").innerHTML = c;
+  }
+
+  /* ---- mountains: two ranges of clean peaks with snowcaps, drawn at the screen's real size ----
+     Faces turned toward the sunset in the middle catch the light; the far range is hazier. */
+  {
+    const psvg = document.getElementById("peaks"), hsvg = document.getElementById("hills");
+    const RANGES = [
+      { hMin: .13, hMax: .26, wide: [1.2, 1.6], gap: .32, nMin: 2, nMax: 11, body: "#ab98cb", lit: "#bba8d6", snow: "#f3e9f8", op: .72, drop: 0 },
+      { hMin: .13, hMax: .2, wide: [1.25, 1.7], gap: .3, nMin: 2, nMax: 12, body: "#8c79b6", lit: "#9a87c2", snow: "#ebe0f5", op: .95, drop: .025 }
+    ];
+    const f = n => n.toFixed(1);
+    const peak = (x, base, h, hw, R, W) => {
+      const ax = x + (Math.random() - .5) * hw * .2, ay = base - h;
+      const L = [x - hw, base], Rt = [x + hw, base];
+      const bow = h * .05;
+      let s = `<path d="M${f(L[0])} ${f(L[1])} Q${f((L[0] + ax) / 2)} ${f((L[1] + ay) / 2 + bow)} ${f(ax)} ${f(ay)} Q${f((ax + Rt[0]) / 2)} ${f((ay + Rt[1]) / 2 + bow)} ${f(Rt[0])} ${f(Rt[1])}Z" fill="${R.body}"/>`;
+      /* lit face: the side facing the middle of the screen */
+      const toward = x < W / 2 ? Rt : L;
+      s += `<path d="M${f(ax)} ${f(ay)} Q${f((ax + toward[0]) / 2)} ${f((ay + toward[1]) / 2 + bow)} ${f(toward[0])} ${f(toward[1])} L${f(ax + (toward[0] - ax) * .12)} ${f(base)}Z" fill="${R.lit}"/>`;
+      /* snowcap with a zigzag hem */
+      const k = .2 + Math.random() * .08;
+      const lc = [ax + (L[0] - ax) * k, ay + (L[1] - ay) * k], rc = [ax + (Rt[0] - ax) * k, ay + (Rt[1] - ay) * k];
+      let hem = "";
+      for (let i = 1; i < 6; i++) {
+        const t = i / 6, yy = lc[1] + (rc[1] - lc[1]) * t + (i % 2 ? h * .05 : -h * .015);
+        hem += ` L${f(lc[0] + (rc[0] - lc[0]) * t)} ${f(yy)}`;
+      }
+      s += `<path d="M${f(ax)} ${f(ay)} L${f(lc[0])} ${f(lc[1])}${hem} L${f(rc[0])} ${f(rc[1])}Z" fill="${R.snow}" opacity=".9"/>`;
+      return s;
+    };
+    const build = () => {
+      const W = psvg.clientWidth, H = psvg.clientHeight;
+      if (!W || !H) return;
+      /* the horizon sits a little below the top of the hills, so the mountain bases tuck behind them */
+      const hb = hsvg.getBoundingClientRect(), hp = hsvg.querySelector("path"), ctm = hsvg.getScreenCTM();
+      const top = ctm ? new DOMPoint(0, hp.getBBox().y).matrixTransform(ctm).y : hb.top;
+      const pr = psvg.getBoundingClientRect();
+      const base = top - pr.top + H * .06;
+      let out = "";
+      RANGES.forEach((R, ri) => {
+        /* a few big peaks, each with smaller shoulders, spread with jitter so no two screens get a picket fence */
+        const n = Math.max(R.nMin, Math.min(R.nMax, Math.round(W / (H * R.gap))));
+        const step = (W + H * .3) / n, peaks = [];
+        for (let i = 0; i < n; i++) {
+          const cx = -H * .15 + step * (i + .5) + (Math.random() - .5) * step * .5;
+          const h = H * (R.hMin + Math.random() * (R.hMax - R.hMin));
+          const hw = h * (R.wide[0] + Math.random() * (R.wide[1] - R.wide[0]));
+          peaks.push([cx, h, hw]);
+          const sides = 1 + (Math.random() < .55 ? 1 : 0);
+          for (let j = 0; j < sides; j++) {
+            const dir = j ? -1 : (Math.random() < .5 ? -1 : 1);
+            const sh = h * (.45 + Math.random() * .25);
+            peaks.push([cx + dir * hw * (.6 + Math.random() * .3), sh, sh * (R.wide[0] + .15)]);
+          }
+        }
+        peaks.sort((a, b) => b[1] - a[1]);
+        out += `<g opacity="${R.op}">${peaks.map(([px, h, hw]) => peak(px, base + H * R.drop, h, hw, R, W)).join("")}</g>`;
+        /* haze at the foot of each range */
+        out += `<rect x="0" y="${f(base + H * R.drop - H * .07)}" width="${W}" height="${f(H * .1)}" fill="url(#haze${ri})"/>`;
+      });
+      psvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      psvg.innerHTML = `<defs><linearGradient id="haze0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2c4" stop-opacity="0"/><stop offset="1" stop-color="#f3d2c4" stop-opacity=".75"/></linearGradient><linearGradient id="haze1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b8d4" stop-opacity="0"/><stop offset="1" stop-color="#d9b8d4" stop-opacity=".6"/></linearGradient></defs>` + out;
+    };
+    /* same mountains every visit, rebuilt to fit when the screen changes shape */
+    const realRandom = Math.random;
+    const rebuild = () => { let sd = 7; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; build(); Math.random = realRandom; };
+    const peaksRO = new ResizeObserver(rebuild);
+    peaksRO.observe(psvg);
+    peaksRO.observe(hsvg);
   }
 
   /* stand the castle on the hill line, whatever the screen shape */
