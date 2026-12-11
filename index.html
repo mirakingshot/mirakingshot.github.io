@@ -101,7 +101,7 @@ body {
 .hills { height: clamp(38vh, 40vw, 44vh); }
 .field { height: clamp(30vh, 30vw, 34vh); }
 /* the castle lives on the hills layer; script sets its top so it stands on the hill line on any screen */
-.castle { position: absolute; z-index: 0; left: max(4vw, calc(50% - 600px)); bottom: 50%; width: clamp(150px, 24vw, 320px); }
+.castle { --cw: clamp(150px, min(24vw, 26vh), 640px); position: absolute; z-index: 0; left: max(4vw, calc(50% - 280px - var(--cw))); bottom: 50%; width: var(--cw); }
 .hills > svg { position: relative; z-index: 1; }
 .castle svg { display: block; width: 100%; height: auto; }
 .flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.6s ease-in-out infinite; }
@@ -290,6 +290,9 @@ footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; bo
 /* one entrance: the name drops in, then the panes rise */
 .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* very large screens shown at 100% scaling: enlarge the content so it doesn't look tiny */
+@media (min-width: 2400px) and (min-height: 1300px) { main { zoom: 1.6; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mist .track, .rise, h1 .l, h1 .crown, .flag, .sway { animation: none; }
@@ -520,23 +523,32 @@ const CONFIG = {
   {
     const host = document.querySelector(".hills"), castle = host.querySelector(".castle");
     const hsvg = document.getElementById("hills"), hill = hsvg.querySelector("path");
-    const place = () => {
-      const ctm = hsvg.getScreenCTM();
-      if (!ctm) return;
-      const hr = host.getBoundingClientRect(), cr = castle.getBoundingClientRect();
-      const sx = new DOMPoint(cr.left + cr.width / 2, 0).matrixTransform(ctm.inverse()).x;
-      const len = hill.getTotalLength();
+    const fsvg = document.getElementById("field");
+    /* the screen y of a ground line (an svg path's top edge) at screen x */
+    const groundY = (svgEl, path, x) => {
+      const ctm = svgEl.getScreenCTM();
+      if (!ctm || !path) return Infinity;
+      const sx = new DOMPoint(x, 0).matrixTransform(ctm.inverse()).x;
+      const vb = svgEl.viewBox.baseVal, len = path.getTotalLength();
       let best = null;
       for (let i = 0; i <= 400; i++) {
-        const pt = hill.getPointAtLength(len * i / 400);
-        if (pt.y < 390 && (!best || Math.abs(pt.x - sx) < Math.abs(best.x - sx))) best = pt;
+        const pt = path.getPointAtLength(len * i / 400);
+        if (pt.y < vb.height - 10 && (!best || Math.abs(pt.x - sx) < Math.abs(best.x - sx))) best = pt;
       }
-      const y = new DOMPoint(best.x, best.y).matrixTransform(ctm).y;
+      return best ? new DOMPoint(best.x, best.y).matrixTransform(ctm).y : Infinity;
+    };
+    /* stand on whichever ground is in front at that spot: the hill, or the lavender field's edge */
+    const place = () => {
+      const hr = host.getBoundingClientRect(), cr = castle.getBoundingClientRect();
+      const x = cr.left + cr.width / 2;
+      const y = Math.min(groundY(hsvg, hill, x), groundY(fsvg, fsvg.querySelector("path"), x));
+      if (!isFinite(y)) return;
       castle.style.bottom = "auto";
       castle.style.top = `${y - hr.top - cr.height * 192 / 220}px`;
     };
     const castleRO = new ResizeObserver(place);
     castleRO.observe(host);
+    castleRO.observe(document.querySelector(".field"));
   }
 
   /* drifting dusk mist, drawn twice for a seamless loop */
