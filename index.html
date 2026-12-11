@@ -5,30 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mira's Kingshot Hub</title>
 <meta name="description" content="Mira's Kingshot tools: TG calendar planner, value guide, event simulations and battle testing. Kingdom #1584.">
-<meta name="theme-color" content="#0e1033">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314164a'/%3E%3Cpath d='M40 12a20 20 0 1 0 12 32A16 16 0 0 1 40 12Z' fill='%23f4e6ff'/%3E%3Cpath d='M18 14l1.5 4.5L24 20l-4.5 1.5L18 26l-1.5-4.5L12 20l4.5-1.5Z' fill='%23f6d9a0'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2d2752">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233a2f66'/%3E%3Cpath d='M12 44 15 20l9 9 8-15 8 15 9-9 3 24Z' fill='%23f3cf8e'/%3E%3Crect x='12' y='44' width='40' height='6' rx='2' fill='%23d9a95c'/%3E%3Ccircle cx='32' cy='36' r='3' fill='%23e9799a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@300;400;500&display=swap">
 <style>
 /*
-  Concept: a castle city floating in clouds at night.
-  The scene (stars, moon, spires, drifting clouds) is fixed behind the page;
-  the content is a column of frosted glass floating over it.
+  Concept: a kingdom at dusk. A castle on a far hill, misty mountains,
+  a lavender field swaying in the foreground and the first stars coming out.
+  The links are heraldic shields; the name wears a little crown.
 */
 :root {
-  --night: #0e1033;
-  --lilac: #c9b8f0;
-  --rose: #eab4d4;
-  --glow: #f6d9a0;
-  --white: #fbf7ff;
-  --soft: #cfc6ee;
+  --gold: #f3cf8e;
+  --gold-deep: #d9a95c;
+  --rose: #e9799a;
+  --white: #fdf8ff;
+  --soft: #d9cdee;
   --display: "Cormorant Garamond", "Cormorant", Georgia, serif;
   --body: "Jost", "Futura", system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { background: var(--night); }
+html { background: #2d2752; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -43,36 +42,80 @@ body {
   z-index: -1;
   overflow: hidden;
   background:
-    radial-gradient(70% 45% at 78% 12%, rgba(201,184,240,.18), transparent 70%),
-    radial-gradient(60% 35% at 15% 88%, rgba(234,180,212,.4), transparent 70%),
-    linear-gradient(180deg, #0b0c2a 0%, #14164a 34%, #2a2a6e 58%, #4f4596 78%, #7b6cbf 92%, #a796dc 100%);
+    radial-gradient(55% 30% at 50% 66%, rgba(255,226,184,.75), transparent 70%),
+    linear-gradient(180deg, #241f47 0%, #3d3368 22%, #6a5a93 42%, #b98aa9 58%, #f0b993 68%, #f6d1a6 74%, #b99ab8 86%);
 }
 #stars { position: absolute; inset: 0; width: 100%; height: 100%; }
 .moon {
-  --m: clamp(70px, 14vw, 120px);
+  --m: clamp(44px, 8vw, 72px);
   position: absolute;
-  top: 7vh; right: 9vw;
+  top: 9vh; right: 10vw;
   width: var(--m); aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset calc(var(--m) * -.24) calc(var(--m) * .08) 0 0 #f4e6ff;
-  filter: drop-shadow(0 0 18px rgba(244,230,255,.55)) drop-shadow(0 0 50px rgba(201,184,240,.35));
+  box-shadow: inset calc(var(--m) * -.24) calc(var(--m) * .08) 0 0 #fbeeff;
+  filter: drop-shadow(0 0 14px rgba(251,238,255,.5));
   transform: rotate(-18deg);
+  opacity: .9;
+  transition: box-shadow .9s cubic-bezier(.4,0,.2,1), transform .9s cubic-bezier(.3,1.5,.5,1), opacity .6s ease, filter .6s ease;
 }
-@media (max-width: 600px) { .moon { top: 3vh; right: 4vw; } .moon.small { top: 30vh !important; right: 8vw !important; } }
-.moon.small { --m: 34px; top: 22vh; right: 26vw; transform: rotate(10deg); opacity: .85; }
-.layer { position: absolute; left: 0; right: 0; bottom: 0; will-change: transform; }
+@media (max-width: 600px) { .moon, .moon-hit { top: 4vh; right: 6vw; } }
+
+/* ---------- Easter egg: tap the moon ---------- */
+.moon-hit {
+  --m: clamp(44px, 8vw, 72px);
+  position: fixed; z-index: 5;
+  top: 9vh; right: 10vw;
+  width: calc(var(--m) + 20px); aspect-ratio: 1;
+  margin: -10px -10px 0 0;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-hit:focus-visible { outline: 2px dashed var(--gold); outline-offset: 2px; }
+/* the crescent fills into a full moon with a sleepy face that wakes and winks */
+.moon .face { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: rotate(18deg); transition: opacity .5s ease .4s; }
+.moon.awake { box-shadow: inset 0 0 0 calc(var(--m) / 2) #fbeeff; transform: rotate(0deg) scale(1.25); opacity: 1; filter: drop-shadow(0 0 22px rgba(251,238,255,.8)) drop-shadow(0 0 60px rgba(243,207,142,.45)); animation: giggle .5s ease-in-out .9s 3; }
+.moon.awake .face { opacity: 1; }
+.moon.awake .face .wink { animation: wink 2.2s ease-in-out .9s; transform-box: fill-box; transform-origin: center; }
+@keyframes wink { 0%, 30%, 45%, 100% { transform: scaleY(1); } 37% { transform: scaleY(.1); } }
+@keyframes giggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+/* and a little dragon flaps across the sky */
+.dragon { position: absolute; top: 15vh; left: 0; width: clamp(84px, 10vw, 120px); pointer-events: none; animation: fly 5s linear forwards; }
+.dragon svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dragon .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: flap .28s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: scaleY(-.55); } }
+@keyframes fly {
+  0% { transform: translate(-20vw, 6vh) rotate(-6deg); }
+  25% { transform: translate(22vw, -2vh) rotate(4deg); }
+  50% { transform: translate(52vw, 4vh) rotate(-5deg); }
+  75% { transform: translate(82vw, -3vh) rotate(5deg); }
+  100% { transform: translate(122vw, 2vh) rotate(-4deg); }
+}
+.trail { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: var(--gold); pointer-events: none; animation: trail 1.2s ease-out forwards; }
+.trail svg { display: block; width: 100%; height: 100%; }
+@keyframes trail { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: translateY(14px) scale(.2) rotate(90deg); } }
+.layer { position: absolute; left: -3px; right: -3px; bottom: -3px; will-change: transform; }
 .layer svg { display: block; width: 100%; height: 100%; }
-.spires.far { height: 62vh; opacity: .55; }
-.spires.near { height: 54vh; }
-.clouds { height: 34vh; overflow: hidden; }
-.clouds .track { display: flex; width: 200%; height: 100%; animation: drift var(--speed, 90s) linear infinite; }
-.clouds .track svg { width: 50%; flex: none; margin-right: -1px; }
-.clouds .track { filter: blur(2.5px); }
-.clouds.c3 .track { filter: blur(1.5px); }
-.clouds.c1 { bottom: 20vh; opacity: .55; --speed: 140s; }
-.clouds.c2 { bottom: 6vh; opacity: .85; --speed: 100s; }
-.clouds.c3 { bottom: -4vh; --speed: 70s; }
+.peaks { height: clamp(56vh, 60vw, 64vh); }
+.hills { height: clamp(38vh, 40vw, 44vh); }
+.field { height: clamp(30vh, 30vw, 34vh); }
+/* the castle lives on the hills layer; script sets its top so it stands on the hill line on any screen */
+.castle { position: absolute; z-index: 0; left: max(4vw, calc(50% - 600px)); bottom: 50%; width: clamp(150px, 24vw, 320px); }
+.hills > svg { position: relative; z-index: 1; }
+.castle svg { display: block; width: 100%; height: auto; }
+.flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.6s ease-in-out infinite; }
+@keyframes wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.78) skewY(-8deg); } }
+.mist { height: 30vh; overflow: hidden; opacity: .4; }
+.mist .track { display: flex; width: 200%; height: 100%; filter: blur(6px); animation: drift var(--speed, 120s) linear infinite; }
+.mist .track svg { width: 50%; flex: none; margin-right: -1px; }
+.mist.m1 { bottom: 26vh; --speed: 160s; }
+.mist.m2 { bottom: 12vh; --speed: 110s; opacity: .3; }
 @keyframes drift { to { transform: translateX(-50%); } }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite; }
+.sway.b { animation-duration: 5.5s; animation-delay: -1.8s; }
+.sway.c { animation-duration: 3.8s; animation-delay: -3s; }
+@keyframes sway { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(4deg); } }
 
 /* ---------- Content ---------- */
 main {
@@ -83,15 +126,16 @@ main {
   display: flex; flex-direction: column; align-items: center;
 }
 header { text-align: center; display: flex; flex-direction: column; align-items: center; }
-/* The name: letters drop in one by one, then float and shimmer. The i is dotted with a star. Tap it for sparkles. */
+
+/* The name: letters drop in one by one, then float and shimmer. The i wears a crown. Tap it for sparkles. */
 h1 {
   position: relative;
   margin: 0;
   display: flex;
-  padding: .12em .1em 0;
+  padding: .16em .1em 0;
   font: italic 600 clamp(92px, 29vw, 148px)/.9 var(--display);
   letter-spacing: -.01em;
-  filter: drop-shadow(0 0 22px rgba(201,184,240,.5));
+  filter: drop-shadow(0 2px 18px rgba(61,51,104,.55));
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -102,7 +146,7 @@ h1 .l {
   display: inline-block;
   padding: 0 .04em;
   margin: 0 -.03em;
-  background: linear-gradient(100deg, #ffffff 0%, #efe4ff 28%, #f6d9a0 42%, #ffffff 52%, #e6dbff 75%, #ffffff 100%);
+  background: linear-gradient(100deg, #ffffff 0%, #f3e8ff 28%, #f3cf8e 42%, #ffffff 52%, #eadfff 75%, #ffffff 100%);
   background-size: 300% 100%;
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
@@ -114,24 +158,25 @@ h1 .l {
 @keyframes drop { from { opacity: 0; transform: translateY(-.7em) rotate(-10deg) scale(.8); } }
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -.07em; } }
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -150% 0; } }
-h1 .dot {
+h1 .crown {
   position: absolute;
-  left: 60%; top: .1em;
-  width: .3em; height: .3em;
-  color: var(--glow);
-  filter: drop-shadow(0 0 6px rgba(246,217,160,.9)) drop-shadow(0 0 16px rgba(246,217,160,.6));
-  animation: twinkle 2.6s ease-in-out infinite;
+  left: 44%; top: -.02em;
+  width: .34em; height: .34em;
+  color: var(--gold);
+  filter: drop-shadow(0 0 6px rgba(243,207,142,.8));
+  transform: rotate(14deg);
+  animation: tip 3.2s ease-in-out infinite;
 }
-@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.72) rotate(45deg); } }
+@keyframes tip { 0%, 100% { transform: rotate(14deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-.04em); } }
 .burst {
   position: absolute;
-  width: 14px; height: 14px;
-  color: var(--glow);
+  color: var(--gold);
   pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(243,207,142,.8));
   animation: burst 1.1s cubic-bezier(.2,.7,.3,1) forwards;
-  filter: drop-shadow(0 0 6px rgba(246,217,160,.8));
 }
-.burst:nth-child(even) { color: #f4ecff; }
+.burst:nth-child(3n) { color: #f7c4d6; }
+.burst:nth-child(3n+1) { color: #fff; }
 .burst svg { display: block; width: 100%; height: 100%; }
 @keyframes burst {
   0% { transform: scale(.3); opacity: 1; }
@@ -139,22 +184,22 @@ h1 .dot {
   100% { transform: translate(var(--dx), var(--dy)) scale(.3) rotate(150deg); opacity: 0; }
 }
 
-/* The kingdom: arched under the name like a smile, with the number counting up */
+/* The kingdom: arched under the name, with the number counting up and crossed swords at each end */
 .arc { width: min(330px, 86vw); height: auto; margin-top: -.2em; overflow: visible; }
-.arc text { font: 400 17px var(--body); letter-spacing: .16em; fill: var(--soft); }
-.arc .num { font-weight: 500; fill: var(--glow); }
-.arc .spark { fill: var(--glow); }
-.blurb { margin: 18px 0 0; font-weight: 300; font-size: 17px; color: var(--white); }
+.arc text { font: 400 17px var(--body); letter-spacing: .16em; fill: var(--white); }
+.arc .num { font-weight: 500; fill: var(--gold); }
+.arc .swords { stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.blurb { margin: 16px 0 0; font-weight: 400; font-size: 17px; text-shadow: 0 1px 14px rgba(45,39,82,.7); }
 
 .glass {
-  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)), rgba(22,20,70,.55);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(233,222,255,.22);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 18px 40px -20px rgba(8,8,40,.8);
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)), rgba(52,40,96,.55);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(243,226,255,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 18px 40px -20px rgba(20,12,50,.8);
 }
 .pid {
-  margin-top: 18px;
+  margin-top: 16px;
   display: inline-flex; align-items: center; gap: 12px;
   min-height: 44px;
   padding: 6px 6px 6px 18px;
@@ -170,108 +215,88 @@ h1 .dot {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(246,217,160,.16);
-  color: var(--glow);
+  background: rgba(243,207,142,.18);
+  color: var(--gold);
   font-size: 13.5px; font-weight: 500;
 }
 .pid .act svg { width: 14px; height: 14px; }
-.pid:hover { border-color: rgba(246,217,160,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 24px -4px rgba(246,217,160,.35); }
-.pid:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+.pid:hover { border-color: rgba(243,207,142,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 24px -4px rgba(243,207,142,.4); }
+.pid:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-.links { width: 100%; margin: 40px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+/* Links: each tool carries its own heraldic shield, crossed swords behind it */
+.links { width: 100%; margin: 36px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.links li { display: flex; }
 .links a {
   position: relative;
-  display: flex; align-items: center; gap: 16px;
-  min-height: 72px;
-  padding: 14px 18px 14px 14px;
-  border-radius: 22px;
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: 8px;
+  padding: 22px 12px 20px;
+  border-radius: 20px;
   color: var(--white);
   text-decoration: none;
   overflow: hidden;
-  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
 }
-/* a sheen that sweeps across on hover */
+.links a::before {
+  content: "";
+  position: absolute; inset: 6px;
+  border-radius: 15px;
+  border: 1px solid rgba(243,207,142,.25);
+  pointer-events: none;
+  transition: border-color .35s ease;
+}
 .links a::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
-  transform: translateX(-110%);
-  transition: transform .7s ease;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform .8s ease;
   pointer-events: none;
 }
-.links a:hover { transform: translateY(-2px); border-color: rgba(246,217,160,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 30px -6px rgba(201,184,240,.55); }
-.links a:hover::after { transform: translateX(110%); }
-.links a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+.links a:hover { transform: translateY(-5px); border-color: rgba(243,207,142,.6); box-shadow: 0 24px 44px -20px rgba(20,12,50,.95), 0 0 32px -10px var(--tint); }
+.links a:hover::before { border-color: rgba(243,207,142,.55); }
+.links a:hover::after { transform: translateX(120%); }
+.links a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.crest { position: relative; width: 104px; height: 92px; margin-bottom: 2px; }
+.crest svg { position: absolute; display: block; }
+.crest .swords { inset: 0; width: 100%; height: 100%; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.crest .shield { left: 50%; top: 4px; width: 62px; height: 74px; margin-left: -31px; filter: drop-shadow(0 6px 10px rgba(20,12,50,.45)) drop-shadow(0 0 14px color-mix(in srgb, var(--tint) 55%, transparent)); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.crest .ico { position: absolute; left: 50%; top: 26px; width: 26px; height: 26px; margin-left: -13px; color: #fff; filter: drop-shadow(0 1px 2px rgba(20,12,50,.5)); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.crest .ico svg { position: static; width: 100%; height: 100%; }
+.links a:hover .shield, .links a:hover .ico { transform: translateY(-4px) scale(1.05); }
+.links a:hover .swords { transform: scale(1.08) rotate(-3deg); }
+.txt { display: flex; flex-direction: column; gap: 4px; }
+/* the title: clean italic with a small gold divider underneath */
+.txt { align-items: center; gap: 6px; }
+.txt strong, .txt small { text-wrap: balance; }
+.txt small { max-width: 22ch; }
+.txt strong { font: italic 600 20px/1.1 var(--display); }
+.txt .rule { display: flex; align-items: center; gap: 6px; width: 64px; color: var(--gold); opacity: .85; }
+.txt .rule::before, .txt .rule::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+.txt .rule i { width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
+.txt small { font-size: 12.5px; font-weight: 300; color: var(--soft); line-height: 1.4; }
+.links .featured a { border-color: rgba(243,207,142,.75); }
+.sp { position: absolute; width: 8px; height: 8px; color: var(--gold); opacity: .75; }
+.sp svg { display: block; width: 100%; height: 100%; }
+.sp.s1 { top: 12px; right: 14px; } .sp.s2 { bottom: 12px; left: 14px; }
+@media (min-width: 520px) { .txt strong { font-size: 22px; } .txt small { font-size: 13.5px; } }
 
-/* starlight that orbits each pane's edge, each one at its own phase */
-@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.links a::before {
-  content: "";
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(from var(--a), transparent 0 62%, var(--tint) 80%, #fff 86%, transparent 92%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .55;
-  animation: orbit 7s linear calc(var(--k) * -1.75s) infinite;
-  transition: opacity .3s ease;
-  pointer-events: none;
-}
-@keyframes orbit { to { --a: 360deg; } }
-.links a:hover::before, .links a:focus-visible::before { opacity: 1; }
-
-/* a soft glow that follows the cursor */
-.links .light {
-  position: absolute; inset: 0;
-  background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--tint) 30%, transparent), transparent 65%);
-  opacity: 0;
-  transition: opacity .3s ease;
-  pointer-events: none;
-}
-.links a:hover .light { opacity: 1; }
-.links a > :not(.light) { position: relative; }
-
-.ico {
-  flex: none;
-  width: 48px; height: 48px; border-radius: 16px;
-  display: grid; place-items: center;
-  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), transparent 55%), linear-gradient(160deg, var(--tint), color-mix(in srgb, var(--tint) 30%, #2a2a6e));
-  border: 1px solid rgba(255,255,255,.3);
-  box-shadow: 0 0 22px -6px var(--tint);
-  color: #fff;
-  transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .3s ease;
-}
-.ico svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(20,20,64,.4)); }
-.links a:hover .ico { transform: scale(1.08) rotate(-4deg); box-shadow: 0 0 30px -2px var(--tint); }
-/* a tiny star circles the icon on hover */
-.ico .orb { position: absolute; inset: -9px; opacity: 0; transition: opacity .3s ease; animation: spin 2.8s linear infinite; }
-.ico .orb svg { position: absolute; top: 0; left: 50%; width: 10px; height: 10px; margin-left: -5px; color: #fff; filter: drop-shadow(0 0 4px #fff); }
-.links a:hover .orb { opacity: 1; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.txt strong { font-size: 16.5px; font-weight: 500; line-height: 1.25; }
-.txt small { font-size: 13.5px; font-weight: 300; color: var(--soft); line-height: 1.35; }
-.go { flex: none; width: 18px; height: 18px; color: var(--glow); opacity: .8; transition: transform .25s ease; }
-.links a:hover .go { transform: translateX(3px); }
-.links .featured a { border-color: rgba(246,217,160,.55); }
-.links .featured a::before { opacity: .9; }
-
-footer { margin-top: 28px; padding: 14px 22px; border-radius: 22px; text-align: center; font-weight: 300; font-size: 15px; color: var(--white); display: flex; flex-direction: column; gap: 4px; text-shadow: 0 1px 12px rgba(14,16,51,.6); }
+footer { margin-top: 28px; padding: 14px 22px; border-radius: 22px; text-align: center; font-weight: 300; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
 footer p { margin: 0; }
-footer a { color: var(--white); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--glow); }
-footer a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+footer a { color: var(--white); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--gold); }
+footer a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
-/* one entrance: the name blooms in, then the panes rise */
+/* one entrance: the name drops in, then the panes rise */
 .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .clouds .track, .rise, h1 .l, h1 .dot { animation: none; }
-  .links a, .links a::after, .go, .pid, .ico { transition: none; }
-  .links a::before, .ico .orb { animation: none; }
+  .mist .track, .rise, h1 .l, h1 .crown, .flag, .sway { animation: none; }
+  .links a, .links a::before, .links a::after, .pid, .crest svg, .crest .ico { transition: none; }
   .links a:hover { transform: none; }
+  .moon { transition: none; }
+  .moon.awake { animation: none; }
 }
 </style>
 </head>
@@ -279,22 +304,28 @@ footer a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; bo
 
 <div class="sky" aria-hidden="true">
   <canvas id="stars"></canvas>
-  <div class="moon"></div>
-  <div class="moon small"></div>
-  <div class="layer spires far" data-depth="6"><svg id="far" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice"></svg></div>
-  <div class="layer clouds c1" data-depth="10"><div class="track"></div></div>
-  <div class="layer spires near" data-depth="14"><svg id="near" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice"></svg></div>
-  <div class="layer clouds c2" data-depth="20"><div class="track"></div></div>
-  <div class="layer clouds c3" data-depth="28"><div class="track"></div></div>
+  <div class="moon" id="moon"><svg class="face" viewBox="0 0 40 40">
+    <path d="M12 19q3 -3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path class="wink" d="M22 19q3 -3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="11" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/><circle cx="29" cy="24" r="2.6" fill="#f29bb8" opacity=".7"/>
+    <path d="M17 25q3 3 6 0" stroke="#4a3c72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </svg></div>
+  <div class="layer peaks" data-depth="5"><svg id="peaks" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMin slice"></svg></div>
+  <div class="layer mist m1" data-depth="10"><div class="track"></div></div>
+  <div class="layer hills" data-depth="13"><div class="castle"><svg id="castle" viewBox="0 0 300 220"></svg></div><svg id="hills" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMin slice"></svg></div>
+  <div class="layer mist m2" data-depth="18"><div class="track"></div></div>
+  <div class="layer field" data-depth="26"><svg id="field" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMin slice"></svg></div>
 </div>
+
+<button class="moon-hit" id="moon-hit" type="button" aria-label="Wake the moon"></button>
 
 <main>
   <header>
-    <h1 id="name" aria-label="Mira" title="tap me"><span class="l" style="--n:0" aria-hidden="true">M</span><span class="l" style="--n:1" aria-hidden="true">&#305;<svg class="dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.6 7 17 11.4 24 12 17 12.6 12.6 17 12 24 11.4 17 7 12.6 0 12 7 11.4 11.4 7 12 0Z" fill="currentColor"/></svg></span><span class="l" style="--n:2" aria-hidden="true">r</span><span class="l" style="--n:3" aria-hidden="true">a</span></h1>
+    <h1 id="name" aria-label="Mira" title="tap me"><span class="l" style="--n:0" aria-hidden="true">M</span><span class="l" style="--n:1" aria-hidden="true">&#305;<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 4.5 7l4.5 4.5L12 4l3 7.5L19.5 7 21 17Z" fill="currentColor"/><rect x="3" y="17.5" width="18" height="3" rx="1" fill="currentColor"/><circle cx="12" cy="13.5" r="1.5" fill="#e9799a"/></svg></span><span class="l" style="--n:2" aria-hidden="true">r</span><span class="l" style="--n:3" aria-hidden="true">a</span></h1>
     <svg class="arc rise" id="kingdom" viewBox="0 0 330 64" role="img">
       <path id="arcpath" d="M30 14 Q165 50 300 14" fill="none"/>
-      <path class="spark" d="M10 4c.4 3.6 2.4 5.6 6 6-3.6.4-5.6 2.4-6 6-.4-3.6-2.4-5.6-6-6 3.6-.4 5.6-2.4 6-6Z"/>
-      <path class="spark" d="M320 4c.4 3.6 2.4 5.6 6 6-3.6.4-5.6 2.4-6 6-.4-3.6-2.4-5.6-6-6 3.6-.4 5.6-2.4 6-6Z"/>
+      <g class="swords"><path d="M4 2 16 16M16 2 4 16M2 6l4-4M18 6l-4-4"/></g>
+      <g class="swords" transform="translate(310 0)"><path d="M4 2 16 16M16 2 4 16M2 6l4-4M18 6l-4-4"/></g>
       <text><textPath href="#arcpath" startOffset="50%" text-anchor="middle" id="kdtext"></textPath></text>
     </svg>
     <p class="blurb rise" style="--i:1">hope you like the random shit i built &lt;3</p>
@@ -324,7 +355,7 @@ const CONFIG = {
     { title: "Event Value Simulations", sub: "Event simulations using my KS Value Guide", url: "https://mirakingshot.github.io/eventsim/", icon: "chart" },
     { title: "Theory Testing", sub: "Various battle testing results", url: "https://mirakingshot.github.io/kstesting/", icon: "flask" }
   ]
-  /* add  featured: true  to a link to give it a gold edge */
+  /* add  featured: true  to a link to give it a gold shield */
 };
 /* ========================================== */
 
@@ -337,14 +368,53 @@ const CONFIG = {
     list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8c3 0 6-.5 6-1.5S14 4 12 8z"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
-    check: '<path d="m5 12 5 5 9-10"/>',
-    go: '<path d="m9 6 6 6-6 6"/>'
+    check: '<path d="m5 12 5 5 9-10"/>'
   };
-  const svg = (d, w = 1.7) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SPARK = '<svg viewBox="0 0 24 24"><path d="M12 0C12.6 7 17 11.4 24 12 17 12.6 12.6 17 12 24 11.4 17 7 12.6 0 12 7 11.4 11.4 7 12 0Z" fill="currentColor"/></svg>';
 
   /* ---- content ---- */
+  document.getElementById("pid-num").textContent = CONFIG.playerId;
+  document.getElementById("jeabs").href = `https://jeabslist.com/player/${encodeURIComponent(CONFIG.playerId)}`;
+
+  /* each tool's shield: lavender, rose, periwinkle, sage */
+  const TINTS = [["#b59af0", "#6e4fb8"], ["#f29bb8", "#b84a74"], ["#9cb0f5", "#4a5cb8"], ["#a8d4b0", "#4f8a63"]];
+  const GOLD = ["#f6d79c", "#c48a3c"];
+  const SHIELD = "M31 3 C42 8 52 8 59 7 V36 C59 54 46 66 31 72 C16 66 3 54 3 36 V7 C10 8 20 8 31 3Z";
+  const SWORDS = `<svg class="swords" viewBox="0 0 104 92" aria-hidden="true">
+    <g stroke-linecap="round">
+      <path d="M14 82 84 12" stroke="#e8e4f4" stroke-width="3.5"/><path d="M90 82 20 12" stroke="#e8e4f4" stroke-width="3.5"/>
+      <path d="M78 18l6-6" stroke="#fff" stroke-width="2"/><path d="M26 18l-6-6" stroke="#fff" stroke-width="2"/>
+      <path d="M10 74l12 12M94 74 82 86" stroke="#d9a95c" stroke-width="4"/>
+      <path d="M8 88l4-4M96 88l-4-4" stroke="#8a5a2b" stroke-width="5"/>
+    </g></svg>`;
+  document.getElementById("links").innerHTML = CONFIG.links.map((l, i) => {
+    const [a, b] = l.featured ? GOLD : TINTS[i % TINTS.length];
+    return `
+    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a class="glass" href="${esc(l.url)}" target="_blank" rel="noopener" style="--tint:${a};--tint2:${b}">
+      <span class="sp s1" aria-hidden="true">${SPARK}</span><span class="sp s2" aria-hidden="true">${SPARK}</span>
+      <span class="crest" aria-hidden="true">${SWORDS}
+        <svg class="shield" viewBox="0 0 62 75"><defs><linearGradient id="sh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+          <path d="${SHIELD}" fill="url(#sh${i})" stroke="#f3cf8e" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M31 9 C40 13 48 13 53 12 V36 C53 50 43 60 31 65" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        </svg>
+        <span class="ico">${svg(ICONS[l.icon] || ICONS.gem, 2)}</span>
+      </span>
+      <span class="txt"><strong>${esc(l.title)}</strong><span class="rule" aria-hidden="true"><i></i></span><small>${esc(l.sub)}</small></span>
+    </a></li>`;
+  }).join("");
+
+  for (const a of document.querySelectorAll(".links a")) {
+    a.addEventListener("pointermove", e => {
+      if (reduce || e.pointerType !== "mouse") return;
+      const r = a.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      a.style.transform = `perspective(800px) rotateX(${(.5 - py) * 8}deg) rotateY(${(px - .5) * 8}deg) translateY(-5px)`;
+    });
+    a.addEventListener("pointerleave", () => { a.style.transform = ""; });
+  }
+
   /* kingdom arc: the number counts up from 0 */
   const kd = document.getElementById("kingdom"), kdt = document.getElementById("kdtext");
   kd.setAttribute("aria-label", CONFIG.kingdom);
@@ -373,39 +443,17 @@ const CONFIG = {
     const box = nameEl.getBoundingClientRect();
     const x = e.clientX - box.left, y = e.clientY - box.top;
     for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * 6.28 + Math.random() * .4, d = 60 + Math.random() * 90;
+      const ang = (i / 18) * 6.28 + Math.random() * .4, d = 60 + Math.random() * 90;
       const w = 12 + Math.random() * 14, b = document.createElement("span");
       b.className = "burst";
       b.innerHTML = SPARK;
-      b.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;width:${w}px;height:${w}px;margin:${-w / 2}px 0 0 ${-w / 2}px`;
+      b.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(ang) * d}px;--dy:${Math.sin(ang) * d}px;width:${w}px;height:${w}px;margin:${-w / 2}px 0 0 ${-w / 2}px`;
       nameEl.appendChild(b);
       b.addEventListener("animationend", () => b.remove());
     }
   });
-  document.getElementById("pid-num").textContent = CONFIG.playerId;
-  document.getElementById("jeabs").href = `https://jeabslist.com/player/${encodeURIComponent(CONFIG.playerId)}`;
-  /* each link gets its own glow: lilac, rose, periwinkle, moonlight gold */
-  const TINTS = ["#b79cf2", "#ef9cc8", "#8fa4f5", "#f2c98a"];
-  const SPARK = '<svg viewBox="0 0 24 24"><path d="M12 0C12.6 7 17 11.4 24 12 17 12.6 12.6 17 12 24 11.4 17 7 12.6 0 12 7 11.4 11.4 7 12 0Z" fill="currentColor"/></svg>';
-  document.getElementById("links").innerHTML = CONFIG.links.map((l, i) => `
-    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a class="glass" href="${esc(l.url)}" target="_blank" rel="noopener" style="--k:${i};--tint:${l.featured ? "#f6d9a0" : TINTS[i % TINTS.length]}">
-      <span class="light"></span>
-      <span class="ico"><span class="orb">${SPARK}</span>${svg(ICONS[l.icon] || ICONS.gem)}</span>
-      <span class="txt"><strong>${esc(l.title)}</strong><small>${esc(l.sub)}</small></span>
-      <span class="go">${svg(ICONS.go, 2)}</span>
-    </a></li>`).join("");
 
-  /* cursor glow and a slight 3D tilt on each link */
-  for (const a of document.querySelectorAll(".links a")) {
-    a.addEventListener("pointermove", e => {
-      const r = a.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      a.style.setProperty("--x", `${px * 100}%`);
-      a.style.setProperty("--y", `${py * 100}%`);
-      if (!reduce && e.pointerType === "mouse") a.style.transform = `perspective(700px) rotateX(${(.5 - py) * 6}deg) rotateY(${(px - .5) * 6}deg) translateY(-2px)`;
-    });
-    a.addEventListener("pointerleave", () => { a.style.transform = ""; });
-  }
-
+  /* player ID copy */
   const pid = document.getElementById("pid"), act = document.getElementById("pid-act");
   let timer;
   const show = done => { act.innerHTML = done ? svg(ICONS.check, 2.2) + "Copied" : svg(ICONS.copy, 2) + "Copy"; };
@@ -423,80 +471,185 @@ const CONFIG = {
     timer = setTimeout(() => show(false), 1800);
   });
 
-  /* ---- spires: slender gothic towers with lit windows ---- */
-  let seed = 7;
+  /* ================= The landscape ================= */
+  let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const spire = (x, w, h, body, trim, lit) => {
-    const top = 600 - h, cone = w * 2.6, cap = top - cone;
-    let s = `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${h}" fill="${body}"/>`;
-    s += `<rect x="${x - w / 2 - 2}" y="${top + h * .38}" width="${w + 4}" height="5" rx="2" fill="${trim}" opacity=".8"/>`;
-    s += `<rect x="${x - w / 2 - 3}" y="${top - 4}" width="${w + 6}" height="8" rx="2" fill="${trim}"/>`;
-    s += `<path d="M${x - w / 2 - 2} ${top - 4} L${x} ${cap} L${x + w / 2 + 2} ${top - 4}Z" fill="${body}"/>`;
-    s += `<path d="M${x} ${cap} V${cap - 26}" stroke="${trim}" stroke-width="1.6"/><circle cx="${x}" cy="${cap - 10}" r="2.2" fill="${trim}"/>`;
-    for (let y = top + 18; y < 590; y += 34 + rnd() * 26) {
-      const ww = Math.max(4, w * .28);
-      if (rnd() < .72) s += `<rect x="${x - ww / 2}" y="${y}" width="${ww}" height="${ww * 2.2}" rx="${ww / 2}" fill="${lit}" opacity="${.55 + rnd() * .45}" filter="url(#glow)"/>`;
-    }
-    return s;
-  };
-  const city = (count, minH, maxH, minW, maxW, body, trim, lit) =>
-    Array.from({ length: count }, (_, i) => ({ x: (i + .5) * 1000 / count + (rnd() - .5) * 60, w: minW + rnd() * (maxW - minW), h: minH + rnd() * (maxH - minH) }))
-      .sort((a, b) => a.h - b.h)
-      .map(p => spire(p.x, p.w, p.h, body, trim, lit)).join("");
-  const defs = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-  document.getElementById("far").innerHTML = defs("fg", "#5c5aa8", "#3a3b86") + city(11, 180, 420, 14, 26, "url(#fg)", "#8d86d0", "#f6d9a0");
-  document.getElementById("near").innerHTML = defs("ng", "#5355b0", "#262770") + city(7, 140, 360, 22, 40, "url(#ng)", "#b3a8ea", "#ffe3b0");
 
-  /* ---- clouds: soft banks built from circles, drawn twice for a seamless drift ---- */
-  let gid = 0;
-  const bank = (fill, hi, base, rMin, rMax) => {
-    const id = "cg" + gid++;
+  /* a ridge line across the width */
+  const ridge = (base, amp, step, jag, W = 1000, H = 600) => {
+    let d = `M0 ${H} L0 ${base}`;
+    for (let x = 0; x <= W; x += step) {
+      const y = base - amp * (.5 + .5 * Math.sin(x / 140 + rnd() * jag)) - rnd() * amp * .35 * jag;
+      d += ` L${x} ${y.toFixed(1)}`;
+    }
+    return d + ` L${W} ${H}Z`;
+  };
+  const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+  document.getElementById("peaks").innerHTML =
+    `<defs>${grad("pk1", "#a996c9", "#e2c3cf")}${grad("pk2", "#8674b0", "#c29cbc")}</defs>
+     <path d="${ridge(400, 170, 36, 1.6)}" fill="url(#pk1)" opacity=".8"/>
+     <path d="${ridge(470, 120, 30, 1.4)}" fill="url(#pk2)" opacity=".92"/>`;
+
+  document.getElementById("hills").innerHTML =
+    `<defs>${grad("hl", "#6c5b98", "#4e3f7a")}</defs>
+     <path d="M0 400 L0 170 C150 120 280 200 430 150 S720 90 860 150 S980 170 1000 150 L1000 400Z" fill="url(#hl)"/>`;
+
+  /* castle on its hill: towers, banners, lit windows */
+  {
+    const S = "#4a3c72", T = "#3d3163", L = "#ffd9a0", F = "#e9799a";
+    let c = `<path d="M0 220 C60 180 110 168 150 168 S250 186 300 220Z" fill="#54457f"/>`;
+    const tower = (x, w, h, roof) => {
+      const top = 180 - h;
+      let s = `<rect x="${x}" y="${top}" width="${w}" height="${h + 10}" fill="${S}"/>`;
+      if (roof) s += `<path d="M${x - 4} ${top} L${x + w / 2} ${top - w * 1.6} L${x + w + 4} ${top}Z" fill="${T}"/>`
+        + `<path d="M${x + w / 2} ${top - w * 1.6} v-18" stroke="${T}" stroke-width="2"/>`
+        + `<path class="flag" d="M${x + w / 2 + 1} ${top - w * 1.6 - 18} h16 l-5 5 5 5 h-16Z" fill="${F}"/>`;
+      else for (let k = 0; k < w; k += 8) s += `<rect x="${x + k}" y="${top - 6}" width="5" height="6" fill="${S}"/>`;
+      for (let y = top + 14; y < 168; y += 22) s += `<rect x="${x + w / 2 - 2.5}" y="${y}" width="5" height="9" rx="2.5" fill="${L}" opacity="${.6 + rnd() * .4}"/>`;
+      return s;
+    };
+    c += `<rect x="92" y="128" width="116" height="52" fill="${S}"/>`;
+    for (let k = 92; k < 208; k += 10) c += `<rect x="${k}" y="122" width="6" height="6" fill="${S}"/>`;
+    c += `<path d="M142 180 v-18 a8 8 0 0 1 16 0 v18Z" fill="${T}"/>`;
+    c += tower(70, 24, 90, true) + tower(206, 24, 90, true) + tower(112, 18, 70, false) + tower(170, 18, 70, false) + tower(138, 24, 130, true);
+    document.getElementById("castle").innerHTML = c;
+  }
+
+  /* stand the castle on the hill line, whatever the screen shape */
+  {
+    const host = document.querySelector(".hills"), castle = host.querySelector(".castle");
+    const hsvg = document.getElementById("hills"), hill = hsvg.querySelector("path");
+    const place = () => {
+      const ctm = hsvg.getScreenCTM();
+      if (!ctm) return;
+      const hr = host.getBoundingClientRect(), cr = castle.getBoundingClientRect();
+      const sx = new DOMPoint(cr.left + cr.width / 2, 0).matrixTransform(ctm.inverse()).x;
+      const len = hill.getTotalLength();
+      let best = null;
+      for (let i = 0; i <= 400; i++) {
+        const pt = hill.getPointAtLength(len * i / 400);
+        if (pt.y < 390 && (!best || Math.abs(pt.x - sx) < Math.abs(best.x - sx))) best = pt;
+      }
+      const y = new DOMPoint(best.x, best.y).matrixTransform(ctm).y;
+      castle.style.bottom = "auto";
+      castle.style.top = `${y - hr.top - cr.height * 192 / 220}px`;
+    };
+    const castleRO = new ResizeObserver(place);
+    castleRO.observe(host);
+  }
+
+  /* drifting dusk mist, drawn twice for a seamless loop */
+  const mist = col => {
     let s = "";
-    /* big puffs first, then small ones riding on top */
-    for (let x = -60; x < 1060; x += rMin * (.9 + rnd() * .8)) {
-      const r = rMin + rnd() * (rMax - rMin);
-      s += `<circle cx="${x}" cy="${base - r * .3 + rnd() * 14}" r="${r}"/>`;
-      if (rnd() < .5) s += `<circle cx="${x + r * .5}" cy="${base - r * .9}" r="${r * (.35 + rnd() * .25)}"/>`;
-    }
-    return `<svg viewBox="0 0 1000 300" preserveAspectRatio="none"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${base - rMax * 1.4}" x2="0" y2="${base + 60}"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${fill}"/></linearGradient></defs><g fill="url(#${id})"><rect x="-10" y="${base}" width="1020" height="310"/>${s}</g></svg>`;
+    for (let x = -60; x < 1060; x += 50 + rnd() * 60) s += `<ellipse cx="${x}" cy="${150 + rnd() * 30}" rx="${90 + rnd() * 90}" ry="${26 + rnd() * 22}" fill="${col}"/>`;
+    return `<svg viewBox="0 0 1000 300" preserveAspectRatio="none">${s}</svg>`;
   };
-  const tracks = document.querySelectorAll(".clouds .track");
-  [["#6f64b8", "#b7a9ea", 160, 30, 64], ["#8c7fcf", "#e6dbff", 160, 36, 76], ["#a796dc", "#f6efff", 150, 44, 92]]
-    .forEach((c, i) => { const b = bank(...c); tracks[i].innerHTML = b + b; });
+  const tracks = document.querySelectorAll(".mist .track");
+  ["#f6d6c8", "#e6c6e2"].forEach((c, i) => { const b = mist(c); tracks[i].innerHTML = b + b; });
 
-  /* ---- stars ---- */
+  /* lavender field: bushes of sprigs, small and hazy at the back, big and rich at the front */
+  {
+    let back = "", front = { a: "", b: "", c: "" };
+    const keys = ["a", "b", "c"];
+    const hues = ["#b48be8", "#9f74dd", "#c7a2f2", "#8c63d1"];
+    for (let row = 0; row < 8; row++) {
+      const q = row / 7, y = 70 + q * 236, h = 14 + q * 60, n = Math.round(34 - row * 2.6);
+      for (let k = 0; k < n; k++) {
+        const x = (k + rnd()) * (1080 / n) - 40;
+        let s = "";
+        const stems = 4 + ((rnd() * 4) | 0), r = 1.2 + q * 2.6;
+        for (let j = 0; j < stems; j++) {
+          const ang = (j / (stems - 1) - .5) * .9 + (rnd() - .5) * .2, len = h * (.75 + rnd() * .4);
+          const tx = x + Math.sin(ang) * len, ty = y - Math.cos(ang) * len;
+          s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${(x + Math.sin(ang) * len * .4).toFixed(1)} ${(y - len * .6).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="#6d7b6c" stroke-width="${(.6 + q).toFixed(2)}" fill="none"/>`;
+          const col = hues[(rnd() * hues.length) | 0];
+          for (let b = 0; b < 5; b++) {
+            const t = b / 5;
+            s += `<ellipse cx="${(tx - Math.sin(ang) * len * .35 * t).toFixed(1)}" cy="${(ty + Math.cos(ang) * len * .35 * t).toFixed(1)}" rx="${(r * .7).toFixed(2)}" ry="${(r * 1.05).toFixed(2)}" fill="${col}"/>`;
+          }
+        }
+        const op = (.45 + q * .55).toFixed(2);
+        if (row < 5) back += `<g opacity="${op}">${s}</g>`;
+        else front[keys[k % 3]] += `<g opacity="${op}">${s}</g>`;
+      }
+    }
+    document.getElementById("field").innerHTML =
+      `<defs>${grad("fl", "#6a559a", "#2c2150")}</defs>
+       <path d="M0 300 L0 70 C200 48 420 84 600 66 S900 48 1000 70 L1000 300Z" fill="url(#fl)"/>
+       <g>${back}</g>${keys.map(k => `<g class="sway ${k}">${front[k]}</g>`).join("")}`;
+  }
+
+  /* ---- easter egg: tap the moon to wake it, and a little dragon flies by ---- */
+  {
+    const moon = document.getElementById("moon"), sky = document.querySelector(".sky");
+    const DRAGON = `<svg viewBox="0 0 120 80" aria-hidden="true">
+      <path d="M44 50 Q26 62 10 50" stroke="#8a6ad6" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M6 44 14 50 6 56Z" fill="#f3cf8e"/>
+      <path class="wing" d="M46 40 L36 10 L52 22 L60 6 L66 38Z" fill="#c9b0f7" stroke="#8a6ad6" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="56" cy="48" rx="22" ry="14" fill="#9b7be0"/>
+      <ellipse cx="59" cy="54" rx="14" ry="7" fill="#f6dcb0"/>
+      <path d="M48 60v8M62 61v8" stroke="#8a6ad6" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="84" cy="36" r="13" fill="#9b7be0"/>
+      <ellipse cx="95" cy="41" rx="8" ry="6" fill="#a988e6"/>
+      <path d="M78 25 76 15 84 23ZM87 23 89 13 93 24Z" fill="#f3cf8e"/>
+      <circle cx="88" cy="33" r="2.4" fill="#2a1e48"/><circle cx="88.8" cy="32.2" r=".8" fill="#fff"/>
+      <circle cx="90" cy="42" r="2.6" fill="#f29bb8" opacity=".75"/>
+      <circle cx="98" cy="39" r="1" fill="#4a3c72"/>
+    </svg>`;
+    let busy = false;
+    document.getElementById("moon-hit").addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      moon.classList.add("awake");
+      if (reduce) { setTimeout(() => { moon.classList.remove("awake"); busy = false; }, 2600); return; }
+      setTimeout(() => {
+        const d = document.createElement("div");
+        d.className = "dragon";
+        d.innerHTML = DRAGON;
+        sky.appendChild(d);
+        const puff = setInterval(() => {
+          const b = d.getBoundingClientRect(), t = document.createElement("span");
+          t.className = "trail";
+          t.innerHTML = SPARK;
+          t.style.left = `${b.left + b.width * .1}px`;
+          t.style.top = `${b.top + b.height * .6 + (Math.random() - .5) * 10}px`;
+          sky.appendChild(t);
+          t.addEventListener("animationend", () => t.remove());
+        }, 90);
+        d.addEventListener("animationend", e => { if (e.target === d) { clearInterval(puff); d.remove(); } });
+      }, 1100);
+      setTimeout(() => moon.classList.remove("awake"), 4200);
+      setTimeout(() => { busy = false; }, 6400);
+    });
+  }
+
+  /* ---- first stars of the evening, and fireflies over the field ---- */
   const cv = document.getElementById("stars"), cx = cv.getContext("2d");
-  let stars = [], W = 0, H = 0, shoot = null;
+  let stars = [], flies = [], W = 0, H = 0;
   const sparkle = (x, y, r, a, col) => {
-    const L = r * 5;
-    cx.globalAlpha = a;
-    cx.fillStyle = col;
+    const L5 = r * 5;
+    cx.globalAlpha = a; cx.fillStyle = col;
     cx.beginPath();
-    cx.moveTo(x, y - L); cx.quadraticCurveTo(x, y, x + L, y); cx.quadraticCurveTo(x, y, x, y + L); cx.quadraticCurveTo(x, y, x - L, y); cx.quadraticCurveTo(x, y, x, y - L);
+    cx.moveTo(x, y - L5); cx.quadraticCurveTo(x, y, x + L5, y); cx.quadraticCurveTo(x, y, x, y + L5); cx.quadraticCurveTo(x, y, x - L5, y); cx.quadraticCurveTo(x, y, x, y - L5);
     cx.fill();
-    cx.globalAlpha = a * .35;
-    cx.beginPath(); cx.arc(x, y, r * 2.2, 0, 6.28); cx.fill();
   };
   const draw = t => {
     cx.clearRect(0, 0, W, H);
     const k = t / 1000;
     for (const s of stars) {
-      const a = .55 + .45 * Math.sin(k * s.s + s.p);
-      const col = s.gold ? "#f6d9a0" : "#f4ecff";
-      if (s.big) sparkle(s.x, s.y, s.r, a, col);
-      else { cx.globalAlpha = a * .9; cx.fillStyle = col; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill(); }
+      const fade = 1 - s.y / (H * .45);
+      const a = (.5 + .5 * Math.sin(k * s.s + s.p)) * fade;
+      if (s.big) sparkle(s.x, s.y, s.r, a, "#fff6e6");
+      else { cx.globalAlpha = a * .9; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill(); }
     }
-    if (shoot) {
-      const q = (t - shoot.t0) / 900;
-      if (q > 1) shoot = null;
-      else {
-        const x = shoot.x + q * 260, y = shoot.y + q * 110;
-        const g = cx.createLinearGradient(x - 120, y - 50, x, y);
-        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,248,230,.9)");
-        cx.globalAlpha = 1 - q; cx.strokeStyle = g; cx.lineWidth = 1.6;
-        cx.beginPath(); cx.moveTo(x - 120, y - 50); cx.lineTo(x, y); cx.stroke();
-      }
-    } else if (!reduce && Math.random() < .0025) shoot = { t0: t, x: Math.random() * W * .6, y: Math.random() * H * .3 };
+    for (const f of flies) {
+      const x = f.x + Math.sin(k * f.s + f.p) * 26, y = f.y + Math.cos(k * f.s * .7 + f.p) * 14;
+      const a = .35 + .65 * Math.max(0, Math.sin(k * f.s * 1.6 + f.p));
+      const g = cx.createRadialGradient(x, y, 0, x, y, 9);
+      g.addColorStop(0, "rgba(255,226,150,.95)"); g.addColorStop(1, "rgba(255,226,150,0)");
+      cx.globalAlpha = a; cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 9, 0, 6.28); cx.fill();
+    }
     cx.globalAlpha = 1;
   };
   const resize = () => {
@@ -504,10 +657,11 @@ const CONFIG = {
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = Array.from({ length: Math.round(W * H / 2600) }, () => {
-      const big = Math.random() < .05;
-      return { x: Math.random() * W, y: Math.random() * H * .8, r: big ? 1.4 + Math.random() * 1.3 : .4 + Math.random() * .9, big, p: Math.random() * 6.28, s: .6 + Math.random() * 1.6, gold: Math.random() < .3 };
+    stars = Array.from({ length: Math.round(W * H / 7000) }, () => {
+      const big = Math.random() < .07;
+      return { x: Math.random() * W, y: Math.random() * H * .42, r: big ? 1.2 + Math.random() : .4 + Math.random() * .8, big, p: Math.random() * 6.28, s: .5 + Math.random() * 1.4 };
     });
+    flies = Array.from({ length: Math.max(8, Math.round(W / 70)) }, () => ({ x: Math.random() * W, y: H * (.74 + Math.random() * .22), p: Math.random() * 6.28, s: .3 + Math.random() * .5 }));
     if (reduce) draw(0);
   };
   const loop = t => { draw(t); requestAnimationFrame(loop); };
@@ -517,13 +671,13 @@ const CONFIG = {
 
   /* ---- gentle parallax on pointer and scroll ---- */
   if (!reduce) {
-    const layers = [...document.querySelectorAll(".layer")];
+    const layers = [...document.querySelectorAll("[data-depth]")];
     let mx = 0, my = 0;
     const apply = () => {
       const sy = Math.min(scrollY, 600) / 600;
       for (const el of layers) {
         const d = +el.dataset.depth;
-        el.style.transform = `translate3d(${mx * d}px, ${my * d * .5 + sy * d * 2.2}px, 0)`;
+        el.style.transform = `translate3d(${mx * d}px, ${my * d * .5 + sy * d * 2}px, 0)`;
       }
     };
     addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; requestAnimationFrame(apply); }, { passive: true });
