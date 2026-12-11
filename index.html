@@ -177,85 +177,93 @@ h1 .dot {
 .pid:hover { border-color: rgba(246,217,160,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 24px -4px rgba(246,217,160,.35); }
 .pid:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 
-.links { width: 100%; margin: 40px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+/* Links as celestial tarot cards: a 2x2 spread, each in a fine gold frame */
+.links { width: 100%; margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.links li { display: flex; }
 .links a {
   position: relative;
-  display: flex; align-items: center; gap: 16px;
-  min-height: 72px;
-  padding: 14px 18px 14px 14px;
-  border-radius: 22px;
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 5 / 7;
+  padding: 22px 14px 20px;
+  border-radius: 20px;
   color: var(--white);
   text-decoration: none;
   overflow: hidden;
-  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='8' cy='12' r='.8' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='40' cy='30' r='.6' fill='%23fff' fill-opacity='.4'/%3E%3Ccircle cx='22' cy='48' r='.7' fill='%23fff' fill-opacity='.35'/%3E%3Ccircle cx='52' cy='6' r='.5' fill='%23fff' fill-opacity='.4'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, rgba(40,38,110,.85), rgba(20,20,64,.88));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(246,217,160,.35);
+  box-shadow: 0 20px 40px -22px rgba(6,6,30,.9), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
 }
+/* the inner frame with little corner stars */
+.links a::before {
+  content: "";
+  position: absolute; inset: 7px;
+  border-radius: 14px;
+  border: 1px solid rgba(246,217,160,.28);
+  pointer-events: none;
+  transition: border-color .35s ease, inset .35s ease;
+}
+.links .corner { position: absolute; width: 9px; height: 9px; color: var(--glow); opacity: .8; }
+.links .corner svg { display: block; width: 100%; height: 100%; }
+.links .c1 { top: 3px; left: 3px; } .links .c2 { top: 3px; right: 3px; } .links .c3 { bottom: 3px; left: 3px; } .links .c4 { bottom: 3px; right: 3px; }
 /* a sheen that sweeps across on hover */
 .links a::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
-  transform: translateX(-110%);
-  transition: transform .7s ease;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform .8s ease;
   pointer-events: none;
 }
-.links a:hover { transform: translateY(-2px); border-color: rgba(246,217,160,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 30px -6px rgba(201,184,240,.55); }
-.links a:hover::after { transform: translateX(110%); }
-.links a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
-
-/* starlight that orbits each pane's edge, each one at its own phase */
-@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.links a::before {
-  content: "";
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(from var(--a), transparent 0 62%, var(--tint) 80%, #fff 86%, transparent 92%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .55;
-  animation: orbit 7s linear calc(var(--k) * -1.75s) infinite;
-  transition: opacity .3s ease;
-  pointer-events: none;
+.links a:hover { transform: translateY(-6px); border-color: rgba(246,217,160,.7); box-shadow: 0 26px 50px -20px rgba(6,6,30,.95), 0 0 36px -8px var(--tint); }
+.links a:hover::before { inset: 9px; border-color: rgba(246,217,160,.6); }
+.links a:hover::after { transform: translateX(120%); }
+.links a:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+.links .phase { width: 16px; height: 16px; color: var(--glow); opacity: .9; }
+.links .phase svg { display: block; width: 100%; height: 100%; }
+/* the icon sits in a glowing halo with slowly turning rays */
+.ico { position: relative; flex: none; width: 76px; height: 76px; display: grid; place-items: center; margin: 2px 0 4px; color: #fff; }
+.ico .rays {
+  position: absolute; inset: -8px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tint) 55%, transparent) 0 4deg, transparent 4deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 42%, #000 44%, transparent 70%);
+  mask: radial-gradient(circle, transparent 42%, #000 44%, transparent 70%);
+  animation: spin 40s linear infinite;
+  opacity: .7;
 }
-@keyframes orbit { to { --a: 360deg; } }
-.links a:hover::before, .links a:focus-visible::before { opacity: 1; }
-
-/* a soft glow that follows the cursor */
-.links .light {
-  position: absolute; inset: 0;
-  background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--tint) 30%, transparent), transparent 65%);
-  opacity: 0;
-  transition: opacity .3s ease;
-  pointer-events: none;
+.ico .halo {
+  position: absolute; inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), transparent 55%), linear-gradient(160deg, var(--tint), color-mix(in srgb, var(--tint) 35%, #1a1a50));
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 26px -4px var(--tint);
+  transition: transform .4s cubic-bezier(.3,1.6,.5,1), box-shadow .3s ease;
 }
-.links a:hover .light { opacity: 1; }
-.links a > :not(.light) { position: relative; }
-
-.ico {
-  flex: none;
-  width: 48px; height: 48px; border-radius: 16px;
-  display: grid; place-items: center;
-  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), transparent 55%), linear-gradient(160deg, var(--tint), color-mix(in srgb, var(--tint) 30%, #2a2a6e));
-  border: 1px solid rgba(255,255,255,.3);
-  box-shadow: 0 0 22px -6px var(--tint);
-  color: #fff;
-  transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .3s ease;
-}
-.ico svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(20,20,64,.4)); }
-.links a:hover .ico { transform: scale(1.08) rotate(-4deg); box-shadow: 0 0 30px -2px var(--tint); }
-/* a tiny star circles the icon on hover */
-.ico .orb { position: absolute; inset: -9px; opacity: 0; transition: opacity .3s ease; animation: spin 2.8s linear infinite; }
-.ico .orb svg { position: absolute; top: 0; left: 50%; width: 10px; height: 10px; margin-left: -5px; color: #fff; filter: drop-shadow(0 0 4px #fff); }
-.links a:hover .orb { opacity: 1; }
+.ico svg { position: relative; width: 24px; height: 24px; filter: drop-shadow(0 1px 2px rgba(20,20,64,.45)); }
+.links a:hover .halo { transform: scale(1.1); box-shadow: 0 0 36px 0 var(--tint); }
+.links a:hover .rays { animation-duration: 8s; opacity: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.txt strong { font-size: 16.5px; font-weight: 500; line-height: 1.25; }
-.txt small { font-size: 13.5px; font-weight: 300; color: var(--soft); line-height: 1.35; }
-.go { flex: none; width: 18px; height: 18px; color: var(--glow); opacity: .8; transition: transform .25s ease; }
-.links a:hover .go { transform: translateX(3px); }
-.links .featured a { border-color: rgba(246,217,160,.55); }
-.links .featured a::before { opacity: .9; }
+.txt { display: flex; flex-direction: column; gap: 4px; }
+.txt strong { font: italic 600 21px/1.08 var(--display); letter-spacing: .005em; }
+.txt small { font-size: 12.5px; font-weight: 300; color: var(--soft); line-height: 1.4; }
+.links .featured a { border-color: rgba(246,217,160,.8); background: radial-gradient(120% 70% at 50% 0%, rgba(246,217,160,.4), transparent 70%), linear-gradient(170deg, rgba(70,56,110,.9), rgba(30,24,70,.9)); }
+@media (min-width: 520px) { .txt strong { font-size: 23px; } .txt small { font-size: 13.5px; } }
+/* on wide screens the cards fan out in a row, like a tarot spread */
+@media (min-width: 960px) {
+  .links { width: min(920px, 94vw); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 48px; }
+  .links li:nth-child(4n+1) a { transform: rotate(-5deg) translateY(14px); }
+  .links li:nth-child(4n+2) a { transform: rotate(-1.6deg); }
+  .links li:nth-child(4n+3) a { transform: rotate(1.6deg); }
+  .links li:nth-child(4n+4) a { transform: rotate(5deg) translateY(14px); }
+  .links li a:hover { transform: translateY(-10px); }
+}
 
 footer { margin-top: 28px; padding: 14px 22px; border-radius: 22px; text-align: center; font-weight: 300; font-size: 15px; color: var(--white); display: flex; flex-direction: column; gap: 4px; text-shadow: 0 1px 12px rgba(14,16,51,.6); }
 footer p { margin: 0; }
@@ -268,8 +276,8 @@ footer a:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; bo
 
 @media (prefers-reduced-motion: reduce) {
   .clouds .track, .rise, h1 .l, h1 .dot { animation: none; }
-  .links a, .links a::after, .go, .pid, .ico { transition: none; }
-  .links a::before, .ico .orb { animation: none; }
+  .links a, .links a::before, .links a::after, .pid, .halo { transition: none; }
+  .ico .rays { animation: none; }
   .links a:hover { transform: none; }
 }
 </style>
@@ -385,12 +393,20 @@ const CONFIG = {
   /* each link gets its own glow: lilac, rose, periwinkle, moonlight gold */
   const TINTS = ["#b79cf2", "#ef9cc8", "#8fa4f5", "#f2c98a"];
   const SPARK = '<svg viewBox="0 0 24 24"><path d="M12 0C12.6 7 17 11.4 24 12 17 12.6 12.6 17 12 24 11.4 17 7 12.6 0 12 7 11.4 11.4 7 12 0Z" fill="currentColor"/></svg>';
+  /* a little moon phase tops each card */
+  const ring = '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+  const PHASES = [
+    `<svg viewBox="0 0 24 24">${ring}<path d="M12 3a9 9 0 0 1 0 18 6 9 0 0 0 0-18Z" fill="currentColor"/></svg>`,
+    `<svg viewBox="0 0 24 24">${ring}<path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>`,
+    `<svg viewBox="0 0 24 24">${ring}<path d="M12 3a9 9 0 0 1 0 18 5 9 0 0 1 0-18Z" fill="currentColor"/></svg>`,
+    `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7" fill="currentColor"/></svg>`
+  ];
   document.getElementById("links").innerHTML = CONFIG.links.map((l, i) => `
-    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a class="glass" href="${esc(l.url)}" target="_blank" rel="noopener" style="--k:${i};--tint:${l.featured ? "#f6d9a0" : TINTS[i % TINTS.length]}">
-      <span class="light"></span>
-      <span class="ico"><span class="orb">${SPARK}</span>${svg(ICONS[l.icon] || ICONS.gem)}</span>
+    <li class="rise${l.featured ? " featured" : ""}" style="--i:${i + 3}"><a href="${esc(l.url)}" target="_blank" rel="noopener" style="--tint:${l.featured ? "#f6d9a0" : TINTS[i % TINTS.length]}">
+      ${[1, 2, 3, 4].map(c => `<span class="corner c${c}" aria-hidden="true">${SPARK}</span>`).join("")}
+      <span class="phase" aria-hidden="true">${PHASES[i % PHASES.length]}</span>
+      <span class="ico" aria-hidden="true"><span class="rays"></span><span class="halo"></span>${svg(ICONS[l.icon] || ICONS.gem)}</span>
       <span class="txt"><strong>${esc(l.title)}</strong><small>${esc(l.sub)}</small></span>
-      <span class="go">${svg(ICONS.go, 2)}</span>
     </a></li>`).join("");
 
   /* cursor glow and a slight 3D tilt on each link */
@@ -399,7 +415,7 @@ const CONFIG = {
       const r = a.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       a.style.setProperty("--x", `${px * 100}%`);
       a.style.setProperty("--y", `${py * 100}%`);
-      if (!reduce && e.pointerType === "mouse") a.style.transform = `perspective(700px) rotateX(${(.5 - py) * 6}deg) rotateY(${(px - .5) * 6}deg) translateY(-2px)`;
+      if (!reduce && e.pointerType === "mouse") a.style.transform = `perspective(800px) rotateX(${(.5 - py) * 10}deg) rotateY(${(px - .5) * 10}deg) translateY(-6px)`;
     });
     a.addEventListener("pointerleave", () => { a.style.transform = ""; });
   }
