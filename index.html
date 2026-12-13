@@ -103,7 +103,7 @@ body {
 /* the castle lives on the hills layer; script sets its top so it stands on the hill line on any screen */
 .castle { --cw: clamp(150px, min(24vw, 26vh), 640px); position: absolute; z-index: 0; left: max(4vw, calc(50% - 280px - var(--cw))); bottom: 50%; width: var(--cw); }
 .hills > svg { position: relative; z-index: 1; }
-.castle svg { display: block; width: 100%; height: auto; }
+.castle svg { display: block; width: 100%; height: auto; overflow: visible; } /* the tall middle tower's flag rises above the viewBox */
 .flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.6s ease-in-out infinite; }
 @keyframes wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.78) skewY(-8deg); } }
 .mist { height: 30vh; overflow: hidden; opacity: .4; }
